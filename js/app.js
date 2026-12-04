@@ -212,7 +212,7 @@ function render() {
   else if (v === 'cajero') html = vCajero();
   else if (v === 'dueno') html = vDueno();
   else html = vInicio();
-  if (v !== 'inicio' && MODE !== 'cargando') html += vPrueba(v);
+  // El botón «Prueba · Medir tarea» se quitó a pedido del equipo (se veía en las tres vistas).
   app.className = (v === 'cajero' || v === 'dueno') ? 'desk-v' : '';
   app.innerHTML = html;
   document.querySelectorAll('.carrusel').forEach((x, i) => { if (sc[i]) x.scrollLeft = sc[i]; });
