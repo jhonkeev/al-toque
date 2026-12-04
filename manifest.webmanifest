@@ -1,0 +1,17 @@
+{
+  "name": "Al Toque · Minimarket Sarahi",
+  "short_name": "Al Toque",
+  "description": "Aparta tus productos, junta puntos y muestra tu código en caja.",
+  "lang": "es-PE",
+  "start_url": "./#cliente",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#6A3FA0",
+  "icons": [
+    { "src": "img/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

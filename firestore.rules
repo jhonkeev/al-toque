@@ -1,0 +1,11 @@
+rules_version = '2';
+// Reglas para la demostración del curso: cualquiera con el enlace puede leer y escribir
+// las colecciones del sistema hasta la fecha indicada. Después se bloquea todo.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{coleccion}/{id} {
+      allow read, write: if coleccion in ['stock', 'clientes', 'pedidos', 'ventas', 'cajas', 'cierres', 'pruebas', 'sus']
+                         && request.time < timestamp.date(2027, 2, 28);
+    }
+  }
+}
