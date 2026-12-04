@@ -173,6 +173,30 @@ function guardarT() { lsSet('altoque-prueba', T); }
 function paso(nombre) { if (T && T.corriendo) { T.ruta.push(nombre); if (T.ruta.length > 60) T.ruta.shift(); guardarT(); } }
 function vistaActual() { const h = location.hash.replace('#', ''); return ['cliente', 'cajero', 'dueno'].includes(h) ? h : 'inicio'; }
 
+/* ---------- Colores de la tienda (tokens de diseño editables en vivo) ---------- */
+const TEMA_BASE = {cliente:'#6A3FA0', cajero:'#0F7A52', admin:'#23406E'};
+const TEMA_ROLES = [['cliente', 'Cliente · app del celular'], ['cajero', 'Cajero · caja del mostrador'], ['admin', 'Dueño · web privada']];
+const hexOk = h => /^#[0-9a-fA-F]{6}$/.test(h || '');
+const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const rgbHex = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('').toUpperCase();
+const mezcla = (h, con, t) => { const a = hexRgb(h), b = hexRgb(con); return rgbHex(a.map((v, i) => v + (b[i] - v) * t)); };
+function luminancia(h) { return hexRgb(h).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0); }
+const contrasteBlanco = h => (1.05) / (luminancia(h) + 0.05);
+function temaActual() { const t = Object.assign({}, TEMA_BASE); const g = S.cajas && S.cajas.tema; if (g) for (const k in TEMA_BASE) if (hexOk(g[k])) t[k] = g[k].toUpperCase(); return t; }
+let temaBorrador = null, temaAplicado = '';
+function aplicarTema(t) {
+  const clave = JSON.stringify(t); if (clave === temaAplicado) return; temaAplicado = clave;
+  const st = document.documentElement.style;
+  for (const k in TEMA_BASE) {
+    const c = t[k];
+    st.setProperty('--' + k + '-solid', c);
+    if (c === TEMA_BASE[k]) { ['', '-700', '-100'].forEach(x => st.removeProperty('--' + k + x)); continue; }
+    st.setProperty('--' + k, c); st.setProperty('--' + k + '-100', mezcla(c, '#FFFFFF', 0.9));
+    if (k === 'cliente') st.setProperty('--cliente-700', mezcla(c, '#000000', 0.25));
+  }
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', t.cliente);
+}
+
 /* ---------- Render ---------- */
 let rq = null;
 function scheduleRender() { if (rq) return; rq = requestAnimationFrame(() => { rq = null; render(); }); }
@@ -180,6 +204,7 @@ function render() {
   const a = document.activeElement, fid = a && a.id, s1 = a && a.selectionStart, s2 = a && a.selectionEnd;
   const sc = document.querySelector('.carrusel') ? [...document.querySelectorAll('.carrusel')].map(x => x.scrollLeft) : [];
   const v = vistaActual();
+  aplicarTema(temaBorrador || temaActual());
   const app = document.getElementById('app');
   let html = '';
   if (MODE === 'cargando') html = `<div class="split" style="--rol-solid:#451B6E"><div class="lado">${marcaB(40)}<h1>Cargando Al Toque…</h1><span></span></div><div class="form"><div class="card"><p class="muted">Conectando con los datos de la tienda.</p></div></div></div>`;
@@ -216,9 +241,9 @@ function vInicio() {
   <div class="row" style="gap:14px"><img src="${LOGO_COLOR}" alt="Al Toque · Minimarket Sarahi" style="height:84px;border-radius:14px"><div class="col" style="gap:2px"><h1 style="font-size:30px;line-height:38px">Sistema Al Toque</h1><span class="muted">Minimarket Sarahi «Señor de Huanca» · Arequipa</span></div></div>
   <p class="muted" style="max-width:660px">Las tres vistas trabajan sobre los mismos datos: lo que el cliente aparta aparece en la caja, y lo que la caja registra lo ve el dueño. Abre cada vista en un dispositivo distinto o en otra pestaña.</p>
   <div class="vistas">
-   <button class="vista" style="--c:#6A3FA0" data-act="ir" data-v="cliente">${ico('phone')}<h2>Cliente</h2><p>App del celular: ofertas, apartar por 2 horas, código de recojo, puntos y cupones.</p><span class="go">Abrir vista ${ico('arrowR')}</span></button>
-   <button class="vista" style="--c:#0F7A52" data-act="ir" data-v="cajero">${ico('banknote')}<h2>Cajero</h2><p>Computadora del mostrador: entregar apartados, identificar al cliente, registrar cómo pagó y cerrar caja.</p><span class="go">Abrir vista ${ico('arrowR')}</span></button>
-   <button class="vista" style="--c:#23406E" data-act="ir" data-v="dueno">${ico('dashboard')}<h2>Dueño</h2><p>Web privada: panel del día, inventario, promociones, reportes, cajeros y pruebas con usuarios.</p><span class="go">Abrir vista ${ico('arrowR')}</span></button>
+   <button class="vista" style="--c:var(--cliente-solid)" data-act="ir" data-v="cliente">${ico('phone')}<h2>Cliente</h2><p>App del celular: ofertas, apartar por 2 horas, código de recojo, puntos y cupones.</p><span class="go">Abrir vista ${ico('arrowR')}</span></button>
+   <button class="vista" style="--c:var(--cajero-solid)" data-act="ir" data-v="cajero">${ico('banknote')}<h2>Cajero</h2><p>Computadora del mostrador: entregar apartados, identificar al cliente, registrar cómo pagó y cerrar caja.</p><span class="go">Abrir vista ${ico('arrowR')}</span></button>
+   <button class="vista" style="--c:var(--admin-solid)" data-act="ir" data-v="dueno">${ico('dashboard')}<h2>Dueño</h2><p>Web privada: panel del día, inventario, promociones, reportes, cajeros y pruebas con usuarios.</p><span class="go">Abrir vista ${ico('arrowR')}</span></button>
   </div>
   <div class="modo"><span class="dot ${MODE === 'local' ? 'local' : ''}"></span><div class="col" style="gap:2px">
    ${MODE === 'db' ? `<b>Datos compartidos entre dispositivos</b><span class="muted small">Todo lo que se haga aquí se guarda y se ve al instante en las otras vistas. ${n} movimientos registrados hasta ahora.</span>`
@@ -456,8 +481,8 @@ function side(rolTxt, menu, act, foot) {
    <div class="foot">${foot}</div></aside>`;
 }
 const mHead = (t, sub, extra) => `<div class="m-head"><div><h1>${t}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${extra || `<span class="reloj">${ico('clock')}<span data-reloj></span></span>`}</div>`;
-function splitLogin(rolSolid, titulo, texto, form) {
-  return `<div class="split" style="--rol:${rolSolid === '#0F7A52' ? 'var(--cajero)' : 'var(--admin)'};--rol-100:${rolSolid === '#0F7A52' ? 'var(--cajero-100)' : 'var(--admin-100)'};--rol-solid:${rolSolid}">
+function splitLogin(rol, titulo, texto, form) {
+  return `<div class="split" style="--rol:var(--${rol});--rol-100:var(--${rol}-100);--rol-solid:var(--${rol}-solid)">
    <div class="lado">${marcaB(40)}<div class="col" style="gap:12px"><h1>${titulo}</h1><p style="opacity:.9;max-width:420px">${texto}</p></div><span class="small" style="opacity:.8">Minimarket Sarahi «Señor de Huanca» · Arequipa</span></div>
    <div class="form">${form}</div></div>`;
 }
@@ -467,7 +492,7 @@ function vCajero() {
   const u = U.caj;
   if (!sesCajero) {
     const pin = u.pin;
-    return splitLogin('#0F7A52', 'Caja del mostrador', 'Entrega los apartados, identifica al cliente para sumar puntos y registra cómo pagó. Al Toque no toca el dinero.',
+    return splitLogin('cajero', 'Caja del mostrador', 'Entrega los apartados, identifica al cliente para sumar puntos y registra cómo pagó. Al Toque no toca el dinero.',
      `<form class="card" data-form="kLogin"><h2>Ingreso del cajero</h2><span class="muted small">Elige tu nombre y escribe tu PIN de 4 números.</span>
       <div class="row wrap" style="gap:8px">${CAJEROS.map(k => `<button type="button" class="chip ${u.quien === k.id ? 'caj' : ''}" style="padding:6px 12px;border:1.5px solid ${u.quien === k.id ? 'var(--cajero)' : 'var(--borde)'}" data-act="kQuien" data-q="${k.id}"><span class="avatar solid" style="width:22px;height:22px;font-size:10px">${esc(iniciales(k.nombre))}</span>${esc(k.nombre)}</button>`).join('')}</div>
       <label class="lbl">PIN<input class="input num" id="kPin" data-in="caj.pin" value="${esc(pin)}" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" style="font-size:24px;letter-spacing:14px;text-align:center"></label>
@@ -476,7 +501,7 @@ function vCajero() {
       <button class="btn ghost sm" type="button" data-act="ir" data-v="">${ico('arrowL')} Volver a elegir vista</button></form>`);
   }
   const cj = caja();
-  if (!cj.abierta) return splitLogin('#0F7A52', 'Abrir caja', `Hola, ${esc(sesCajero.nombre)}. Cuenta el efectivo con el que empiezas el turno: el sistema lo usa para cuadrar la caja al cierre.`,
+  if (!cj.abierta) return splitLogin('cajero', 'Abrir caja', `Hola, ${esc(sesCajero.nombre)}. Cuenta el efectivo con el que empiezas el turno: el sistema lo usa para cuadrar la caja al cierre.`,
     `<form class="card" data-form="kAbrir"><h2>Apertura · Caja 1</h2>
      <label class="lbl">Efectivo inicial en caja (S/)<input class="input num" id="kFondo" name="fondo" inputmode="decimal" value="150.00" style="font-size:22px;font-family:var(--f-titulo)"></label>
      <div class="billetes">${[100, 150, 200].map(n => `<button type="button" data-act="kFondo" data-n="${n}">S/ ${n}</button>`).join('')}</div>
@@ -485,7 +510,7 @@ function vCajero() {
   const menu = [{id:'nueva', ico:'cart', txt:'Nueva venta'}, {id:'identificar', ico:'scan', txt:'Identificar cliente'}, {id:'cobro', ico:'banknote', txt:'Cobro'}, {id:'apartados', ico:'package', txt:'Pedidos apartados', badge:activos.length}, {id:'stock', ico:'search', txt:'Consulta de stock'}, {id:'cierre', ico:'archive', txt:'Cierre de caja'}].map(m => Object.assign(m, {on:u.sec === m.id}));
   const main = {apartados:kApartados, nueva:kNueva, identificar:kIdentificar, cobro:kCobro, stock:kStock, cierre:kCierre}[u.sec](activos);
   const turno = new Date(cj.apertura).getHours() < 14 ? 'mañana' : 'tarde';
-  return `<div class="desk" style="--rol:var(--cajero);--rol-100:var(--cajero-100);--rol-solid:#0F7A52">
+  return `<div class="desk" style="--rol:var(--cajero);--rol-100:var(--cajero-100);--rol-solid:var(--cajero-solid)">
    ${side('Cajero · Caja 1', menu, 'kSec', `<span class="avatar">${esc(iniciales(sesCajero.nombre))}</span><span class="who"><b>${esc(sesCajero.nombre)}</b><br>Turno ${turno} · desde ${hora(cj.apertura)}</span><button data-act="kSalir">Salir</button>`)}
    <main class="main">${loadNote ? `<div class="aviso">${esc(loadNote)}</div>` : ''}${main}</main>
    ${u.exito ? kExito() : ''}</div>`;
@@ -664,7 +689,7 @@ function kExito() {
 
 /* ===== DUEÑO ===== */
 function vDueno() {
-  if (!sesDueno) return splitLogin('#23406E', 'Web privada del dueño', 'Ventas, stock, apartados y cajas de tu minimarket desde cualquier lugar. Solo entra el dueño.',
+  if (!sesDueno) return splitLogin('admin', 'Web privada del dueño', 'Ventas, stock, apartados y cajas de tu minimarket desde cualquier lugar. Solo entra el dueño.',
     `<form class="card" data-form="dLogin"><h2>Hola, Sra. Kelly</h2><span class="muted small">${DUENA} · Administradora de Minimarket Sarahi «Señor de Huanca»</span>
      <label class="lbl">Clave<span class="field">${ico('lock')}<input id="dClave" name="clave" type="password" autocomplete="off"></span></label>
      <button class="btn full" type="submit">Ingresar al panel</button><p class="small muted">Clave de prueba: 2026.</p>
@@ -672,13 +697,13 @@ function vDueno() {
   const u = U.due;
   const menu = [['panel','dashboard','Panel del día'],['inventario','package','Productos e inventario'],['promos','ticket','Promociones y cupones'],['reportes','chart','Reportes y analítica'],['cajeros','users','Gestión de cajeros'],['config','sliders','Configuración'],['pruebas','flask','Pruebas con usuarios']].map(x => ({id:x[0], ico:x[1], txt:x[2], on:u.sec === x[0]}));
   const m = {panel:dPanel, inventario:dInventario, promos:dPromos, reportes:dReportes, cajeros:dCajeros, config:dConfig, pruebas:dPruebas}[u.sec]();
-  return `<div class="desk" style="--rol:var(--admin);--rol-100:var(--admin-100);--rol-solid:#23406E">
+  return `<div class="desk" style="--rol:var(--admin);--rol-100:var(--admin-100);--rol-solid:var(--admin-solid)">
    ${side('Administración', menu, 'dSec', `<span class="avatar">${esc(iniciales(DUENA))}</span><span class="who"><b>${DUENA}</b><br>Administradora · Minimarket Sarahi</span><button data-act="dSalir">Salir</button>`)}
    <main class="main">${loadNote ? `<div class="aviso">${esc(loadNote)}</div>` : ''}${m}</main></div>`;
 }
 const vivo = () => `<span class="reloj"><span class="vivo"></span>En vivo · <span data-reloj></span></span>`;
 const kpi = (icon, t, val, sub, subColor) => `<div class="kpi"><span class="h"><span class="t">${ico(icon)}</span>${t}</span><b class="num">${val}</b>${sub ? `<span class="small" style="color:${subColor || 'var(--texto2)'}">${sub}</span>` : ''}</div>`;
-const DONUT = ['#23406E', '#4C6FA8', '#8EA6CF', '#B9C7DF', '#DDE4EF'];
+const DONUT = ['var(--admin-solid)', 'color-mix(in srgb, var(--admin-solid) 75%, #fff)', 'color-mix(in srgb, var(--admin-solid) 50%, #fff)', 'color-mix(in srgb, var(--admin-solid) 32%, #fff)', 'color-mix(in srgb, var(--admin-solid) 16%, #fff)'];
 function donut(parts) {
   const tot = parts.reduce((s, p) => s + p[1], 0) || 1; let acc = 0; const R = 42, C = 2 * Math.PI * R;
   return `<svg viewBox="0 0 120 120" width="130" height="130" role="img" aria-label="Ventas por categoría"><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--fondo)" stroke-width="22"/>
@@ -765,7 +790,18 @@ function dCajeros() {
 }
 function dConfig() {
   const r = U.due.reset;
-  return `${mHead('Configuración', 'Datos de la tienda y de la prueba.', vivo())}
+  const t = temaBorrador || temaActual(), cambiado = !!temaBorrador, base = JSON.stringify(temaActual()) === JSON.stringify(TEMA_BASE);
+  const colores = `<div class="card col" style="gap:12px"><div class="row between wrap"><h2>Colores de la tienda</h2><span class="chip">Tokens de diseño en vivo</span></div>
+   <p class="muted small">Cada vista tiene su color. Al cambiarlo aquí, todos los botones, menús y encabezados de esa vista se actualizan, y al guardar el cambio llega al instante al celular del cliente y a la caja.</p>
+   ${TEMA_ROLES.map(([k, txt]) => { const c = t[k], r = contrasteBlanco(c), ok = r >= 4.5; return `<div class="row wrap" style="gap:12px;align-items:center;border-top:1px solid var(--borde);padding-top:12px">
+     <input type="color" data-color="${k}" value="${c}" aria-label="Color de ${txt}" style="width:52px;height:44px;border:1.5px solid var(--borde);border-radius:12px;padding:2px;background:var(--tarjeta);cursor:pointer">
+     <span class="grow"><b>${txt}</b><br><span class="small muted">${c}${c !== TEMA_BASE[k] ? ` · original ${TEMA_BASE[k]}` : ''}</span></span>
+     <span class="row" style="gap:8px"><span style="background:${c};color:#fff;border-radius:10px;padding:6px 12px;font-weight:600;font-size:13px">Aa Botón</span>
+     <span class="chip" style="background:${ok ? 'var(--cajero-100)' : 'var(--oferta-100)'};color:${ok ? 'var(--cajero)' : 'var(--oferta-700)'}" title="Contraste del texto blanco sobre este color (WCAG 2.2)">${r.toFixed(1)}:1 · ${ok ? 'AA ✓' : 'bajo AA'}</span></span></div>`; }).join('')}
+   <p class="small muted">El contraste mide si el texto blanco se lee bien sobre el color: WCAG 2.2 pide al menos 4.5:1 (nivel AA).</p>
+   <div class="row wrap">${cambiado ? `<button class="btn" data-act="dTemaGuardar">Guardar para todos los dispositivos</button><button class="btn sec" data-act="dTemaDescartar">Descartar</button>` : ''}
+   ${!base || cambiado ? `<button class="btn ghost" data-act="dTemaOriginal">Volver a los colores originales</button>` : ''}</div></div>`;
+  return `${mHead('Configuración', 'Datos de la tienda, colores y datos de prueba.', vivo())}${colores}
    <div class="card col" style="gap:8px"><h2>Tienda</h2><div class="row between"><span class="muted">Nombre</span><b>Minimarket Sarahi «Señor de Huanca»</b></div><div class="row between"><span class="muted">Administradora</span><b>Sra. ${DUENA}</b></div><div class="row between"><span class="muted">Cajera</span><b>${CAJEROS.map(k => k.nombre).join(', ')}</b></div><div class="row between"><span class="muted">Ciudad</span><b>Arequipa</b></div><div class="row between"><span class="muted">Apartados</span><b>Duran ${HORAS_APARTADO} horas</b></div><div class="row between"><span class="muted">Puntos</span><b>1 por cada sol entero · ${miles(PUNTOS_CANJE)} = S/ ${DESC_CANJE}</b></div><div class="row between"><span class="muted">Medios de pago</span><b>Efectivo, POS y QR Yape/Plin del mostrador</b></div></div>
    <div class="card col"><h2>Reiniciar datos de prueba</h2>
    <p class="muted">Borra apartados, ventas, cierres, clientes nuevos y movimientos de stock, y deja a Juan Pérez otra vez con 1,250 puntos. Úsalo antes de cada ronda de pruebas. Los resultados de las pruebas y los cuestionarios SUS no se borran.</p>
@@ -899,6 +935,17 @@ const A = {
     U.due.reset = 0;
   },
   exp: el => exportar(el.dataset.q),
+  dTemaGuardar: async () => {
+    if (!temaBorrador) return;
+    try { await put('cajas', 'tema', Object.assign({}, temaBorrador, {ts:Date.now()})); temaBorrador = null; toast('Colores guardados. Ya se ven en todos los dispositivos.'); }
+    catch (e) { toast('No se pudieron guardar los colores. Revisa la conexión.', 'error'); }
+  },
+  dTemaDescartar: () => { temaBorrador = null; },
+  dTemaOriginal: async () => {
+    temaBorrador = null;
+    try { await put('cajas', 'tema', Object.assign({}, TEMA_BASE, {ts:Date.now()})); toast('Se restauraron los colores originales.'); }
+    catch (e) { toast('No se pudieron restaurar los colores.', 'error'); }
+  },
 };
 const JUAN = () => ({codigo:'AT-4821', nombre:'Juan Pérez', celular:'987 654 321', dniFinal:'2103', cumple:'12/03', puntos:1250, prueba:true, creado:Date.now()});
 function agregar(carrito, k) {
@@ -1050,9 +1097,10 @@ let inT = null;
 const SIN_RENDER = ['T.notas', 'cli.login.id', 'cli.login.clave'];
 document.addEventListener('input', e => {
   const el = e.target;
+  if (el.dataset.color) { temaBorrador = Object.assign({}, temaBorrador || temaActual(), {[el.dataset.color]:el.value.toUpperCase()}); aplicarTema(temaBorrador); return; }
   if (el.dataset.in) { let v = el.value; if (el.dataset.in === 'caj.pin') { v = v.replace(/\D/g, '').slice(0, 4); el.value = v; } setPath(el.dataset.in, v); if (SIN_RENDER.includes(el.dataset.in)) return; clearTimeout(inT); inT = setTimeout(render, 120); }
 });
-document.addEventListener('change', e => { const el = e.target; if (el.dataset.chk) { setPath(el.dataset.chk, el.checked); render(); } });
+document.addEventListener('change', e => { const el = e.target; if (el.dataset.color) { render(); return; } if (el.dataset.chk) { setPath(el.dataset.chk, el.checked); render(); } });
 document.addEventListener('scroll', e => {
   const c = e.target; if (!c.classList || !c.classList.contains('carrusel')) return;
   const dots = c.nextElementSibling; if (!dots || !dots.classList.contains('dots')) return;

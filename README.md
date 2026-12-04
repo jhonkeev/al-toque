@@ -20,6 +20,8 @@ Al Toque **nunca cobra**: solo registra si el cliente pagó en efectivo, con POS
 
 Antes de cada demostración: vista del dueño › Configuración › **Reiniciar datos de prueba**.
 
+**Colores en vivo:** en vista del dueño › Configuración › **Colores de la tienda** se cambia el color de cada vista (con su contraste WCAG). Al guardar, el cambio llega al instante a todos los dispositivos; «Volver a los colores originales» lo deshace.
+
 ## Instalar la app del cliente en el celular
 
 - **Android (Chrome):** abre el enlace del cliente › menú ⋮ › **Agregar a la pantalla principal** (o **Instalar app**).
