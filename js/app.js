@@ -146,7 +146,11 @@ function thumb(codigo, cls) {
   const st = CATSTYLE[p.cat] || ['package','#F4F6FA','#5B6474'];
   return `<div class="thumb ${cls || ''}" style="background:${st[1]};color:${st[2]}">${ico(st[0])}</div>`;
 }
+/* Fotos propias de cada categoría (img/categorias). Si una categoría no tiene, se usa la foto de uno de sus productos o su ícono. */
+const CATFOTOS = {'Bebidas':'img/categorias/bebidas.jpg', 'Abarrotes':'img/categorias/abarrotes.jpg', 'Lácteos y huevos':'img/categorias/lacteos-huevos.jpg',
+ 'Galletas y cereales':'img/categorias/galletas-cereales.jpg', 'Limpieza':'img/categorias/limpieza.jpg'};
 function catThumb(cat, cls) {
+  if (CATFOTOS[cat]) return `<div class="thumb foto-cat ${cls || ''}" style="background:#fff;border:1px solid var(--borde)"><img src="${CATFOTOS[cat]}" alt="" loading="lazy"></div>`;
   const foto = CATALOGO.find(p => p[2] === cat && FOTOS[p[0]]);
   if (foto) return `<div class="thumb ${cls || ''}" style="background:#fff;border:1px solid var(--borde)"><img src="${FOTOS[foto[0]]}" alt=""></div>`;
   const st = CATSTYLE[cat] || ['package','#F4F6FA','#5B6474'];
