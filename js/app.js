@@ -146,11 +146,20 @@ function thumb(codigo, cls) {
   const st = CATSTYLE[p.cat] || ['package','#F4F6FA','#5B6474'];
   return `<div class="thumb ${cls || ''}" style="background:${st[1]};color:${st[2]}">${ico(st[0])}</div>`;
 }
-/* Fotos propias de cada categoría (img/categorias). Si una categoría no tiene, se usa la foto de uno de sus productos o su ícono. */
-const CATFOTOS = {'Bebidas':'img/categorias/bebidas.jpg', 'Abarrotes':'img/categorias/abarrotes.jpg', 'Lácteos y huevos':'img/categorias/lacteos-huevos.jpg',
- 'Galletas y cereales':'img/categorias/galletas-cereales.jpg', 'Limpieza':'img/categorias/limpieza.jpg'};
+/* Fotos propias de cada categoría: van en img/categorias con estos nombres (.jpg o .png).
+   Si la foto todavía no está subida, se usa la de uno de sus productos o su ícono. */
+const CATFOTOS = {'Abarrotes':'abarrotes', 'Bebidas':'bebidas', 'Lácteos y huevos':'lacteos-huevos', 'Galletas y cereales':'galletas-cereales', 'Limpieza':'limpieza',
+ 'Cuidado personal':'cuidado-personal', 'Frutas y verduras':'frutas-verduras', 'Snacks y golosinas':'snacks-golosinas', 'Helados':'helados', 'Bazar y hogar':'bazar-hogar',
+ 'Licores y tabaco':'licores-tabaco', 'Librería y útiles':'libreria-utiles', 'Panadería y pastelería':'panaderia', 'Embutidos y fiambres':'embutidos', 'Snacks fritos a granel':'snacks-granel'};
+const fotoCatOk = {}; // nombre -> 'jpg' | 'png' | 'no'
+function fotoCatFalla(img) {
+  const n = img.dataset.n;
+  if (img.src.endsWith('.jpg')) { fotoCatOk[n] = 'png'; img.src = 'img/categorias/' + n + '.png'; return; }
+  fotoCatOk[n] = 'no'; scheduleRender();
+}
 function catThumb(cat, cls) {
-  if (CATFOTOS[cat]) return `<div class="thumb foto-cat ${cls || ''}" style="background:#fff;border:1px solid var(--borde)"><img src="${CATFOTOS[cat]}" alt="" loading="lazy"></div>`;
+  const n = CATFOTOS[cat], ext = n && (fotoCatOk[n] || 'jpg');
+  if (n && ext !== 'no') return `<div class="thumb foto-cat ${cls || ''}" style="background:#fff;border:1px solid var(--borde)"><img src="img/categorias/${n}.${ext}" data-n="${n}" alt="" onerror="fotoCatFalla(this)"></div>`;
   const foto = CATALOGO.find(p => p[2] === cat && FOTOS[p[0]]);
   if (foto) return `<div class="thumb ${cls || ''}" style="background:#fff;border:1px solid var(--borde)"><img src="${FOTOS[foto[0]]}" alt=""></div>`;
   const st = CATSTYLE[cat] || ['package','#F4F6FA','#5B6474'];
