@@ -155,7 +155,7 @@ function subscribe() {
 
 /* ---------- Estado de la interfaz (solo este navegador) ---------- */
 const U = {
-  cli:{tab:'inicio', sub:'', q:'', cat:'', carrito:{}, login:{id:'', clave:''}, ver:false, pant:'login', rec:{paso:1, cel:'', cod:'', codigo:''}, confirmado:null, bienvenida:null, cancelar:null, avisos:lsGet('altoque-avisos', true)},
+  cli:{tab:'inicio', sub:'', q:'', cat:'', carrito:lsGet('altoque-carrito', {}) || {}, login:{id:'', clave:''}, ver:false, pant:'login', rec:{paso:1, cel:'', cod:'', codigo:''}, confirmado:null, bienvenida:null, cancelar:null, avisos:lsGet('altoque-avisos', true)},
   caj:{sec:'apartados', q:'', sel:null, flujo:null, metodo:'efectivo', recibido:'', bq:'', canje:false, cumple:false, mayor:false, venta:{}, nq:'', ncat:'', sq:'', contado:'', exito:null, confirmCierre:false, nuevo:false, pin:'', quien:'avigail'},
   due:{sec:'panel', iq:'', ifil:'todos', sus:{p:'', r:{}}, reset:0},
 };
@@ -263,19 +263,24 @@ function vCliente() {
   const u = U.cli;
   let body;
   if (u.sub === 'perfil') body = cPerfil(c);
-  else if (u.sub === 'categorias') body = cCategorias();
   else if (u.tab === 'inicio') body = cInicio(c);
   else if (u.tab === 'apartar') body = cApartar(c);
+  else if (u.tab === 'carrito') body = cCarrito(c);
   else if (u.tab === 'codigo') body = cCodigo(c);
   else if (u.tab === 'cupones') body = cCupones(c);
   else body = cCompras(c);
-  const tabs = [['inicio','home','Inicio'],['codigo','qr','Mi código'],['apartar','bag','Apartar'],['cupones','ticket','Cupones'],['compras','receipt','Compras']];
-  const activo = u.sub === 'categorias' ? 'apartar' : u.sub === 'perfil' ? 'inicio' : u.tab;
+  const tabs = [['inicio','home','Inicio'],['apartar','store','Categorías'],['carrito','cart','Carrito'],['codigo','qr','Mi código'],['compras','receipt','Compras']];
+  const activo = u.sub === 'perfil' || u.tab === 'cupones' ? 'inicio' : u.tab;
+  const n = unidadesCarrito(), bump = n !== ultimoCarrito; ultimoCarrito = n;
+  lsSet('altoque-carrito', u.carrito);
   return `<div class="phone">${body}
-   <nav class="tabs">${tabs.map(t => `<button class="tab ${activo === t[0] ? 'on' : ''}" data-act="cTab" data-t="${t[0]}"><span class="pill">${ico(t[1])}</span>${t[2]}</button>`).join('')}</nav>
+   <nav class="tabs">${tabs.map(t => `<button class="tab ${activo === t[0] ? 'on' : ''}" data-act="cTab" data-t="${t[0]}"><span class="pill">${ico(t[1])}${t[0] === 'carrito' && n ? `<span class="tab-badge ${bump ? 'bump' : ''}">${n}</span>` : ''}</span>${t[2]}</button>`).join('')}</nav>
    ${u.confirmado ? cConfirmado() : ''}${u.cancelar ? cCancelarSheet() : ''}${u.bienvenida ? cBienvenida() : ''}
   </div>`;
 }
+let ultimoCarrito = 0;
+const unidadesCarrito = () => Object.values(U.cli.carrito).reduce((s, v) => s + (v > 0 ? v : 0), 0);
+const botonCarrito = () => { const n = unidadesCarrito(); return `<button class="cart-btn" data-act="cTab" data-t="carrito" aria-label="Ver carrito (${n} productos)">${ico('cart')}${n ? `<span class="tab-badge">${n}</span>` : ''}</button>`; };
 const cBar = (titulo, back) => `<div class="c-bar"><button class="back" data-act="${back || 'cTab'}" data-t="inicio" aria-label="Volver">${ico('arrowL')}</button><h1>${titulo}</h1></div>`;
 function cAcceso() {
   const u = U.cli;
@@ -321,22 +326,24 @@ function cuponesDe(c) {
 function cInicio(c) {
   const ap = misApartados(c), falta = Math.max(0, PUNTOS_CANJE - c.puntos), cup = cuponesDe(c);
   const ofs = Object.keys(OFERTAS).filter(k => PROD[k]);
-  return `<header class="c-head">
-    <div class="top">${marcaB(28)}<span class="grow"></span><button class="avatar" data-act="cSub" data-s="perfil" aria-label="Mi perfil">${esc(iniciales(c.nombre))}</button></div>
-    <div><h1 style="color:#fff">Hola, ${esc(c.nombre.split(' ')[0])}</h1><p class="small row" style="gap:4px;opacity:.9">${ico('pin', '')}Minimarket Sarahi «Señor de Huanca»</p></div>
+  return `<div class="c-fijo">
+    <div class="top">${marcaB(28)}<span class="grow"></span>${botonCarrito()}<button class="avatar" data-act="cSub" data-s="perfil" aria-label="Mi perfil">${esc(iniciales(c.nombre))}</button></div>
     <form class="field" data-form="cBuscar">${ico('search')}<input id="hq" name="q" placeholder="¿Qué buscas hoy?" autocomplete="off"></form>
+   </div>
+   <header class="c-head">
+    <div><h1 style="color:#fff">Hola, ${esc(c.nombre.split(' ')[0])}</h1><p class="small row" style="gap:4px;opacity:.9">${ico('pin', '')}Minimarket Sarahi «Señor de Huanca»</p></div>
     <div class="puntos"><div class="row between"><span><span class="big num">${miles(c.puntos)}</span> <span class="muted">puntos</span></span><span class="chip cli">Código ${esc(c.codigo)}</span></div>
      <div class="bar"><i style="width:${Math.min(100, c.puntos / PUNTOS_CANJE * 100)}%"></i></div>
      <span class="small muted">${falta ? `Te faltan ${miles(falta)} puntos para tu descuento de S/ ${DESC_CANJE}` : `Ya puedes canjear ${miles(PUNTOS_CANJE)} puntos por S/ ${DESC_CANJE} de descuento en caja`}</span></div>
    </header>
    <div class="c-body">
    <button class="btn full" data-act="cTab" data-t="codigo">Mostrar mi código en caja</button>
-   <div class="accesos"><button class="acceso" data-act="cTab" data-t="apartar"><span class="t" style="background:var(--cliente-100);color:var(--cliente)">${ico('bag')}</span><span><b>Apartar y recoger</b><br><span class="small muted">Listo en ${HORAS_APARTADO} horas</span></span></button>
+   <div class="accesos"><button class="acceso" data-act="cTab" data-t="apartar"><span class="t" style="background:var(--cliente-100);color:var(--cliente)">${ico('grid')}</span><span><b>Categorías</b><br><span class="small muted">Aparta por ${HORAS_APARTADO} horas</span></span></button>
    <button class="acceso" data-act="cTab" data-t="cupones"><span class="t" style="background:var(--oferta-100);color:var(--oferta-700)">${ico('ticket')}</span><span><b>Cupones</b><br><span class="small muted">${cup.length} disponibles</span></span></button></div>
    ${ap.length ? `<div class="col" style="gap:10px"><h2>Tus apartados</h2>${ap.map(p => tarjetaApartado(p, false)).join('')}</div>` : ''}
    <div class="carrusel">${ofs.map(k => ofertaCard(k)).join('')}</div>
    <div class="dots">${ofs.map((k, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('')}</div>
-   <div class="col" style="gap:10px"><div class="row between"><h2>Categorías</h2><button class="link" data-act="cSub" data-s="categorias">Ver todas ${ico('chevronR')}</button></div>
+   <div class="col" style="gap:10px"><div class="row between"><h2>Categorías</h2><button class="link" data-act="cCat" data-c="">Ver todas ${ico('chevronR')}</button></div>
    <div class="carrusel">${CATS.map(k => `<button class="cat-mini" data-act="cCat" data-c="${esc(k)}">${catThumb(k)}${esc(k)}</button>`).join('')}</div></div>
    <div class="col" style="gap:10px"><h2>Ofertas de la semana</h2><div class="card" style="padding:4px 14px">${ofs.map(k => filaProd(PROD[k], U.cli.carrito[k] || 0, 'c')).join('')}</div></div>
    </div>`;
@@ -359,18 +366,48 @@ function filtrar(q, cat) {
   return CATALOGO.filter(p => (!cat || p[2] === cat) && (!nq || norm(PROD[p[0]].nombre).includes(nq) || norm(p[1]).includes(nq) || norm(p[0]).includes(nq)));
 }
 function cApartar(c) {
-  const u = U.cli, lista = filtrar(u.q, u.cat), vis = lista.slice(0, 60);
-  const items = mkItems(u.carrito), total = sumItems(items), unidades = items.length;
-  const fijas = ['Abarrotes', 'Bebidas'];
-  const extra = u.cat && !fijas.includes(u.cat) ? [u.cat] : [];
-  return `${cBar('Apartar y recoger')}<div class="c-body">
-   <label class="lbl">Buscar producto<span class="field">${ico('search')}<input id="cq" data-in="cli.q" value="${esc(u.q)}" placeholder="Ej. arroz, leche, aceite" autocomplete="off"></span></label>
-   <div class="chips"><button class="${!u.cat ? 'on' : ''}" data-act="cCat" data-c="">Todas</button>${fijas.concat(extra).map(k => `<button class="${u.cat === k ? 'on' : ''}" data-act="cCat" data-c="${esc(k)}">${esc(k)}</button>`).join('')}<button data-act="cSub" data-s="categorias">${ico('grid')} Categorías</button></div>
+  const u = U.cli, lista = filtrar(u.q, u.cat), vis = lista.slice(0, 80);
+  const titulo = u.q ? `Resultados para «${esc(u.q)}»` : u.cat ? esc(u.cat) : 'Todos los productos';
+  return `<div class="c-fijo claro">${cBar('Categorías').replace('<h1>', '<h1 class="grow">').replace('</h1>', '</h1>' + botonCarrito())}
+    <div class="buscar"><span class="field">${ico('search')}<input id="cq" data-in="cli.q" value="${esc(u.q)}" placeholder="Busca entre ${miles(CATALOGO.length)} productos" autocomplete="off"></span></div></div>
+   <div class="c-body">
+   <div class="carrusel cats-sel">
+    <button class="cat-mini ${!u.cat ? 'on' : ''}" data-act="cCat" data-c=""><div class="thumb" style="background:var(--cliente-100);color:var(--cliente)">${ico('grid')}</div>Todas<span class="small muted">${miles(CATALOGO.length)}</span></button>
+    ${CATS.map(k => `<button class="cat-mini ${u.cat === k ? 'on' : ''}" data-act="cCat" data-c="${esc(k)}">${catThumb(k)}${esc(k)}<span class="small muted">${CNT[k]}</span></button>`).join('')}</div>
+   <div class="row between"><h2>${titulo}</h2><span class="small muted">${miles(lista.length)} producto${lista.length === 1 ? '' : 's'}</span></div>
    <div class="card" style="padding:4px 14px">${vis.length ? vis.map(p => filaProd(PROD[p[0]], u.carrito[p[0]] || 0, 'c')).join('') : `<div class="empty" style="margin:12px 0">No encontramos productos con «${esc(u.q)}». Prueba con otra palabra.</div>`}</div>
-   ${lista.length > vis.length ? `<p class="small muted">Mostrando ${vis.length} de ${lista.length}. Escribe en el buscador para encontrar más rápido.</p>` : ''}
-   ${items.length ? `<div class="resumen"><div class="row between"><span><b>${unidades} producto${unidades > 1 ? 's' : ''}</b><br><span class="small muted">Pagas en caja cuando recoges</span></span><b class="num" style="font-family:var(--f-titulo);font-size:20px">${soles(total)}</b></div>
-    <div class="aviso" style="padding:8px 12px">${ico('clock')}<span>Lo separamos en el mostrador por ${HORAS_APARTADO} horas.</span></div>
-    <button class="btn full" data-act="cApartarYa">Apartar por ${HORAS_APARTADO} horas</button></div>` : ''}</div>`;
+   ${lista.length > vis.length ? `<p class="small muted">Mostrando ${vis.length} de ${miles(lista.length)}. Elige una categoría o escribe en el buscador para encontrar más rápido.</p>` : ''}
+   ${miniCarrito()}</div>`;
+}
+function miniCarrito() {
+  const items = mkItems(U.cli.carrito); if (!items.length) return '';
+  const n = unidadesCarrito();
+  return `<button class="mini-carrito" data-act="cTab" data-t="carrito"><span class="t">${ico('cart')}<span class="tab-badge">${n}</span></span>
+   <span class="grow" style="text-align:left"><b>${n} producto${n > 1 ? 's' : ''} en tu carrito</b><br><span class="small" style="opacity:.9">${esc(items[items.length - 1].nombre)} agregado</span></span>
+   <b class="num" style="font-size:17px">${soles(sumItems(items))}</b>${ico('chevronR')}</button>`;
+}
+function cCarrito(c) {
+  const u = U.cli, items = mkItems(u.carrito), total = sumItems(items), ahorro = ahorroDe(items), n = unidadesCarrito();
+  if (!items.length) return `${cBar('Mi carrito')}<div class="c-body"><div class="empty col" style="gap:12px;align-items:center;padding:40px 16px">
+    <span class="thumb lg" style="background:var(--cliente-100);color:var(--cliente)">${ico('cart')}</span>
+    <b style="color:var(--texto);font-size:17px">Tu carrito está vacío</b><span>Elige productos en Categorías: aquí verás cómo se van sumando y el total al momento.</span>
+    <button class="btn" data-act="cTab" data-t="apartar">${ico('grid')} Ver categorías</button></div></div>`;
+  const puntos = Math.floor(total);
+  return `${cBar('Mi carrito')}<div class="c-body">
+   <div class="row between"><span class="chip cli"><span class="vivo"></span> Se actualiza al instante</span><button class="link" data-act="cVaciar" style="color:var(--oferta-700)">Vaciar</button></div>
+   <div class="card" style="padding:4px 14px">${items.map(i => `<div class="prod">${thumb(i.codigo)}<div class="grow"><b>${esc(i.nombre)}</b>
+     <div class="small muted">${soles(i.precio)} ${unidadTxt(i.unidad)}${i.oferta ? ` · <span style="color:var(--oferta-700)">${esc(i.oferta.tipo === '2x1' ? '2 × 1' : i.oferta.txt)}</span>` : ''}</div>
+     <div class="row between" style="margin-top:6px"><div class="qty"><button data-act="cMenos" data-c="${i.codigo}" aria-label="Quitar uno">${ico('minus')}</button><span class="num">${i.cant}</span><button class="plus" data-act="cMas" data-c="${i.codigo}" aria-label="Agregar uno">${ico('plus')}</button></div>
+     <b class="num">${soles(subDe(i))}</b></div></div></div>`).join('')}</div>
+   <button class="btn sec full" data-act="cTab" data-t="apartar">${ico('plus')} Agregar más productos</button>
+   <div class="card col" style="gap:8px"><h2>Resumen</h2>
+    <div class="row between"><span class="muted">Productos</span><b>${n}</b></div>
+    ${ahorro > 0 ? `<div class="row between"><span class="muted">Ahorro por ofertas</span><b style="color:var(--oferta-700)">− ${soles(ahorro)}</b></div>` : ''}
+    <div class="row between"><span class="muted">Puntos al pagar</span><b style="color:var(--cliente)">+${miles(puntos)}</b></div>
+    <div class="row between" style="border-top:1px solid var(--borde);padding-top:8px"><b style="font-size:17px">Total a pagar en caja</b><b class="num" style="font-family:var(--f-titulo);font-size:22px">${soles(total)}</b></div>
+    <span class="small muted">Pagas al recoger: efectivo, POS o QR de Yape/Plin del mostrador. Al Toque no cobra.</span></div>
+   <div class="resumen"><div class="aviso" style="padding:8px 12px">${ico('clock')}<span>Lo separamos en el mostrador por ${HORAS_APARTADO} horas.</span></div>
+    <button class="btn full" data-act="cApartarYa">Apartar por ${HORAS_APARTADO} horas · ${soles(total)}</button></div></div>`;
 }
 function filaProd(p, cant, pre) {
   const st = stockDe(p.codigo), o = OFERTAS[p.codigo];
@@ -863,7 +900,7 @@ const A = {
     try { await put('pruebas', id, doc); toast('Intento guardado: ' + doc.tarea + ' en ' + Math.floor(doc.seg / 60) + ':' + String(doc.seg % 60).padStart(2, '0')); } catch (e) { toast('No se pudo guardar el intento. Revisa la conexión.', 'error'); }
   },
   cTab: el => { U.cli.tab = el.dataset.t || 'inicio'; U.cli.sub = ''; paso('Cliente: ' + U.cli.tab); window.scrollTo(0, 0); },
-  cSub: el => { U.cli.sub = el.dataset.s || ''; paso('Cliente: ' + (U.cli.sub || 'inicio')); window.scrollTo(0, 0); },
+  cSub: el => { if (el.dataset.s === 'categorias') { Object.assign(U.cli, {tab:'apartar', sub:'', cat:''}); window.scrollTo(0, 0); return; } U.cli.sub = el.dataset.s || ''; paso('Cliente: ' + (U.cli.sub || 'inicio')); window.scrollTo(0, 0); },
   cCat: el => { U.cli.cat = el.dataset.c; U.cli.q = ''; U.cli.tab = 'apartar'; U.cli.sub = ''; paso('Categoría: ' + (el.dataset.c || 'Todas')); window.scrollTo(0, 0); },
   cOferta: el => { U.cli.cat = ''; U.cli.q = PROD[el.dataset.c].nombre; U.cli.tab = 'apartar'; U.cli.sub = ''; paso('Oferta ' + el.dataset.c); },
   cPant: el => { U.cli.pant = el.dataset.p || 'login'; if (U.cli.pant === 'recuperar') U.cli.rec = {paso:1, cel:'', codigo:''}; },
@@ -871,7 +908,8 @@ const A = {
   cAvisos: () => { U.cli.avisos = !U.cli.avisos; lsSet('altoque-avisos', U.cli.avisos); },
   cBienvenidaOk: () => { U.cli.bienvenida = null; },
   cMas: el => agregar(U.cli.carrito, el.dataset.c),
-  cMenos: el => { const k = el.dataset.c; U.cli.carrito[k] = Math.max(0, (U.cli.carrito[k] || 0) - 1); },
+  cMenos: el => { const k = el.dataset.c; U.cli.carrito[k] = Math.max(0, (U.cli.carrito[k] || 0) - 1); if (!U.cli.carrito[k]) delete U.cli.carrito[k]; },
+  cVaciar: () => { U.cli.carrito = {}; toast('Vaciaste tu carrito.'); },
   kMas: el => agregar(U.caj.venta, el.dataset.c),
   kMenos: el => { const k = el.dataset.c; U.caj.venta[k] = Math.max(0, (U.caj.venta[k] || 0) - 1); },
   cApartarYa: () => apartar(),

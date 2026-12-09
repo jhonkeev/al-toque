@@ -97,7 +97,7 @@ tr:last-child td{border-bottom:none}
 
 /* Cliente (celular) */
 .phone{max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--fondo);position:relative;display:flex;flex-direction:column;--rol:var(--cliente);--rol-100:var(--cliente-100)}
-@media (min-width:600px){.phone{margin-block:16px;min-height:calc(100vh - 32px);min-height:calc(100dvh - 32px);border-radius:32px;border:1px solid var(--borde);overflow:hidden;box-shadow:var(--sombra)}}
+@media (min-width:600px){.phone{margin-block:16px;min-height:calc(100vh - 32px);min-height:calc(100dvh - 32px);border-radius:32px;border:1px solid var(--borde);overflow:clip;box-shadow:var(--sombra)}}
 .c-head{background:var(--cliente);color:#fff;padding:16px 16px 18px;display:flex;flex-direction:column;gap:12px;border-radius:0 0 28px 28px}
 .c-head .top{display:flex;align-items:center;gap:8px}
 .c-head .field{border:none;height:44px;border-radius:12px}
@@ -290,3 +290,28 @@ textarea.input{height:auto;min-height:70px;padding:10px 14px;resize:vertical}
 .sus-q .opts button.on{background:var(--admin);border-color:var(--admin);color:#fff}
 @media (max-width:560px){.sus-q{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Encabezado fijo, carrito y categorías (dic. 2026) */
+.c-fijo{position:sticky;top:0;z-index:6;background:var(--cliente);color:#fff;padding:12px 16px 10px;display:flex;flex-direction:column;gap:10px;padding-top:calc(12px + env(safe-area-inset-top,0px))}
+.c-fijo .top{display:flex;align-items:center;gap:8px}
+.c-fijo .field{border:none;height:44px;border-radius:12px}
+.c-fijo+.c-head{padding-top:4px}
+.c-fijo.claro{background:var(--tarjeta);color:var(--texto);padding:0;gap:0;border-bottom:1px solid var(--borde)}
+.c-fijo.claro .c-bar{position:static;border-bottom:none;padding-bottom:8px}
+.c-fijo.claro .buscar{padding:0 16px 12px}
+.c-fijo.claro .field{border:1.5px solid var(--borde)}
+.cart-btn{position:relative;width:40px;height:40px;border-radius:999px;border:none;display:grid;place-items:center;background:rgba(255,255,255,.18);color:#fff;flex:none}
+.c-fijo.claro .cart-btn{background:var(--cliente-100);color:var(--cliente)}
+.cart-btn .tab-badge{top:-4px;right:-4px}
+.tab .pill{position:relative}
+.tab-badge{position:absolute;top:-2px;right:4px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--oferta);color:#fff;font-size:11px;line-height:18px;font-weight:700;text-align:center;box-shadow:0 0 0 2px var(--tarjeta)}
+.tab-badge.bump{animation:bump .45s ease}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.tab-badge.bump{animation:none}}
+.cats-sel .cat-mini .thumb{border:2px solid transparent}
+.cats-sel .cat-mini.on{color:var(--cliente)}
+.cats-sel .cat-mini.on .thumb{border-color:var(--cliente);box-shadow:0 0 0 3px var(--cliente-100)}
+.mini-carrito{position:sticky;bottom:80px;z-index:4;display:flex;align-items:center;gap:12px;width:100%;border:none;border-radius:16px;padding:12px 14px;background:var(--cliente);color:#fff;box-shadow:var(--sombra);text-align:left}
+.mini-carrito .t{position:relative;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
+.mini-carrito .t .tab-badge{top:-6px;right:-6px;box-shadow:0 0 0 2px var(--cliente)}
+.chip .vivo{width:8px;height:8px;border-radius:50%;background:var(--cliente);display:inline-block}
