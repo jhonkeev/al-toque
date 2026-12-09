@@ -315,3 +315,44 @@ textarea.input{height:auto;min-height:70px;padding:10px 14px;resize:vertical}
 .mini-carrito .t{position:relative;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
 .mini-carrito .t .tab-badge{top:-6px;right:-6px;box-shadow:0 0 0 2px var(--cliente)}
 .chip .vivo{width:8px;height:8px;border-radius:50%;background:var(--cliente);display:inline-block}
+
+/* ---------- Categorías en lista con subcategorías (9/12) ---------- */
+.cat-lista{background:var(--tarjeta);border:1px solid var(--borde);border-radius:var(--r-tarjeta);overflow:hidden}
+.cat-item{border-bottom:1px solid var(--borde)}
+.cat-item:last-child{border-bottom:none}
+.cat-fila{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;background:none;border:none;text-align:left}
+.cat-fila b{font-size:15px}
+.thumb.circ{width:52px;height:52px;border-radius:50%}
+.thumb.circ img{width:100%;height:100%;object-fit:cover}
+.cat-fila .chev{display:grid;place-items:center;color:var(--texto2);transition:transform .2s}
+.cat-item.abierta .cat-fila{background:var(--cliente-100)}
+.cat-item.abierta .cat-fila .chev{transform:rotate(90deg);color:var(--cliente)}
+.subcats{display:flex;flex-direction:column;padding:2px 0 6px 80px;border-top:1px solid var(--borde)}
+.sub-fila{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 14px 0 0;background:none;border:none;border-bottom:1px solid var(--borde);text-align:left;font-size:14px;color:var(--texto)}
+.sub-fila:last-child{border-bottom:none}
+.sub-fila .ico{width:16px;height:16px;color:var(--texto2)}
+.sub-fila.todo{font-weight:600;color:var(--cliente)}
+.sub-fila.todo .ico{color:var(--cliente)}
+.sub-chips{margin:0 -16px;padding:0 16px 2px}
+.igv-chip{align-self:flex-start;background:var(--cliente-100);color:var(--cliente)}
+.igv-tag{font-size:11px;line-height:14px;color:var(--texto2);font-weight:500}
+
+/* ---------- Preferencias: apariencia, ayuda ---------- */
+.modo-op{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;background:var(--tarjeta);border:1.5px solid var(--borde);border-radius:var(--r-tarjeta);text-align:left}
+.modo-op .grow{display:flex;flex-direction:column;gap:2px}
+.modo-op.on{border-color:var(--cliente);box-shadow:0 0 0 3px var(--cliente-100)}
+.modo-op .radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--borde);flex:none}
+.modo-op.on .radio{border:7px solid var(--cliente)}
+.muestra{width:56px;height:56px;border-radius:12px;border:1px solid var(--borde);display:flex;flex-direction:column;gap:5px;padding:8px;flex:none;overflow:hidden}
+.muestra i{display:block;height:7px;border-radius:4px}
+.muestra i:first-child{width:70%;background:#6A3FA0}
+.muestra.claro{background:#FFFFFF}.muestra.claro i+i{background:#D9DEE7}
+.muestra.oscuro{background:#12141A;border-color:#343A48}.muestra.oscuro i:first-child{background:#9C74D1}.muestra.oscuro i+i{background:#343A48}
+.muestra.auto{background:linear-gradient(135deg,#FFFFFF 50%,#12141A 50%)}.muestra.auto i+i{background:#A3ABBA}
+.faq details{border-bottom:1px solid var(--borde)}
+.faq details:last-child{border-bottom:none}
+.faq summary{display:flex;align-items:center;gap:10px;padding:14px 0;font-weight:600;cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary .ico{width:18px;height:18px;color:var(--texto2);transition:transform .2s}
+.faq details[open] summary .ico{transform:rotate(180deg);color:var(--cliente)}
+.faq details p{padding:0 0 14px;color:var(--texto2);font-size:13px;line-height:19px}

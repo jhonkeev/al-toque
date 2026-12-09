@@ -10,6 +10,42 @@ const CATSTYLE = {
  'Frutas y verduras':['apple','#E1F5EC','#0F7A52'], 'Snacks y golosinas':['gift','#FDE3E1','#C0362C'], 'Helados':['icecream','#F1ECF8','#6A3FA0'],
  'Bazar y hogar':['store','#FFF4DB','#8A5A00'], 'Licores y tabaco':['wine','#F1ECF8','#6A3FA0'], 'Librería y útiles':['pencil','#E8EDF5','#23406E'],
  'Panadería y pastelería':['bread','#FFF1D6','#9A5B00'], 'Embutidos y fiambres':['utensils','#FDE3E1','#C0362C'], 'Snacks fritos a granel':['bag','#FFF4DB','#8A5A00']};
+/* Subcategorías: se arman con el nombre real de cada producto del catálogo (gana la primera regla que coincide; lo que no entra va a «Otros»). */
+const SUBCATS = {
+ 'Abarrotes':[['Arroz, azúcar y sal', /arroz|azucar|^sal$/], ['Aceites', /aceite/], ['Fideos y sémola', /fideo|semola|ajinomen/], ['Atún y conservas', /atun|filete|montealto|leche condensada/],
+  ['Menestras y granos', /arveja seca|lenteja|pallar|popcorn/], ['Salsas y condimentos', /ajinomoto|mostaza|amarillin|condimento|culandrito|dona gusta|mayonesa|pomarola|salsa|sillao|tari|uchucuta|vinagre|apanado/],
+  ['Postres y desayuno', /gelatina|mazamorra|mermelada|cocoa|maicena|^te |refresco/]],
+ 'Bebidas':[['Café', /sello de oro/], ['Aguas', /agua|^cielo|^loa|socosani/], ['Jugos y refrescos', /frugo|jugo|nectarin|chicha|pulp|kiwi|drinky|limonada/],
+  ['Rehidratantes y energizantes', /gatorade|sporade|power|generade|flashlyte|monster|fury|energi 360|bolt/], ['Gaseosas', /cola|fanta|pepsi|sprite|crush|^kr|oro|black|energina|concordia|aruba/]],
+ 'Lácteos y huevos':[['Leches', /leche|batimix|chicolac/], ['Yogures', /yogur/], ['Mantequilla y manjar', /mantequilla|manty|manjar/]],
+ 'Galletas y cereales':[['Cereales y avena', /avena|cereal|quaker/], ['Galletas', /./]],
+ 'Limpieza':[['Lavavajillas', /ayudin|lavavajillas/], ['Lejía y limpiadores', /lejia|poet|limpia|saca grasa|cera/], ['Detergentes y jabón de ropa', /detergente|bolivar|jabon|suavizante|downy|dofi/],
+  ['Escobas, trapos y bolsas', /escoba|trapo|guantes|bolsa|gancho/]],
+ 'Cuidado personal':[['Papel higiénico', /papel/], ['Pañales y bebé', /panal|panitos/], ['Higiene bucal', /kolinos|cepillo/], ['Protección femenina', /kotex|nosotras/],
+  ['Jabón, desodorante y afeitado', /jaboncillo|desodorante|gillette|alcohol|guante/], ['Cabello', /shampoo|ego|^gel$|colet|gancho|monera|vincha|peine|pinzas/],
+  ['Piel y belleza', /esmalte|carmin|crema|bloqueador|protector|dermosol|repelente/], ['Botiquín', /andrews|curitas|hisopo/]],
+ 'Frutas y verduras':[['Frutas', /^(mandarina|mango|manzana|papaya|platano|uva)/], ['Verduras', /^(ajo|arveja|cebolla|lechuga|espinaca|habas|papa |pepino|tomate|zanahoria)/], ['Granos andinos', /^(quinua|maiz|api)/]],
+ 'Snacks y golosinas':[['Papitas y piqueos', /lays|cheetos|chetos|chisitos|doritos|piqueos|cuates|takis|tortees|cheese tris|^camote/], ['Chocolates', /chocolate|sublime|princesa|triangulo|obsesion|kit kat|canonazo/],
+  ['Caramelos y chicles', /chicle|chupetin|gomitas|halls|mentitas|trident|fruna|trululu/]],
+ 'Helados':[['Para compartir', /yamboly|caja/], ['Conos, vasos y sándwich', /vaso|cono|copa|sandwich/], ['Paletas y otros', /./]],
+ 'Bazar y hogar':[['Ropa interior y medias', /boxer|calzoncillo|truza|medias|plantillas|pasadores/], ['Focos, velas y fósforos', /foco|vela|encendedor|fosforo|cinta aislante/], ['Cocina y mesa', /vaso|jarra|tomatodo|jabonera/], ['Hilos y ligas', /hilo|liga/]],
+ 'Licores y tabaco':[['Cervezas', /cerveza/], ['Vinos y espumantes', /vino|champan|cocteles/], ['Rones, pisco y otros licores', /ron |pisco|anisado|russkaya|old time/], ['Cigarros', /cigarro/]],
+ 'Librería y útiles':[['Lápices, lapiceros y plumones', /lapic|lapiz|plumon|tajador|regla|goma/], ['Cuadernos y papel', /cuaderno|papelografo|folder|sobre|vinifan/], ['Bolsas de regalo', /bolsa de regalo/], ['Manualidades y oficina', /./]],
+ 'Panadería y pastelería':[['Panetones', /paneton/], ['Panes', /^pan |paquete de pan/], ['Dulces', /donas|pasteles/]],
+};
+let SUBDE = null;
+function subcatDe(codigo) {
+  if (!SUBDE) { SUBDE = {}; CATALOGO.forEach(p => { const r = (SUBCATS[p[2]] || []).find(x => x[1].test(norm(p[1]))); SUBDE[p[0]] = r ? r[0] : 'Otros'; }); }
+  return SUBDE[codigo];
+}
+function subcatsDe(cat) {
+  if (!SUBCATS[cat]) return [];
+  const n = {}; CATALOGO.forEach(p => { if (p[2] === cat) { const s = subcatDe(p[0]); n[s] = (n[s] || 0) + 1; } });
+  return SUBCATS[cat].map(x => x[0]).concat(['Otros']).filter(k => n[k]).map(k => [k, n[k]]);
+}
+const IGV = 0.18;
+const opGravada = total => r2(total / (1 + IGV));
+const igvDe = total => r2(total - opGravada(total));
 /* Ofertas de la semana del prototipo en Figma */
 const OFERTAS = {'LAC-006':{tipo:'precio', precio:3.80, txt:'−10%'}, 'ABA-002':{tipo:'precio', precio:8.90, txt:'−6%'}, 'GAL-011':{tipo:'2x1', txt:'2 × 1'}};
 const CAJEROS = [{id:'avigail', nombre:'Avigail', pin:'1234'}];
@@ -44,6 +80,11 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const iniciales = n => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+/* Apariencia (claro/oscuro): se guarda en este dispositivo y vale para las tres vistas */
+const MODOS = [['auto', 'monitor', 'Automático', 'Igual que tu celular'], ['claro', 'sun', 'Claro', 'Fondo blanco, ideal de día'], ['oscuro', 'moon', 'Oscuro', 'Fondo oscuro, cansa menos la vista de noche']];
+let modoVista = lsGet('altoque-modo', 'auto');
+function aplicarModo() { const r = document.documentElement; if (modoVista === 'claro') r.dataset.theme = 'light'; else if (modoVista === 'oscuro') r.dataset.theme = 'dark'; else delete r.dataset.theme; }
+aplicarModo();
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const unidadTxt = u => u === 'kg' ? 'el kg' : u === '100 g' ? 'los 100 g' : 'c/u';
 const cantTxt = (c, u) => u === 'kg' ? c + ' kg' : u === '100 g' ? (c * 100) + ' g' : String(c);
@@ -91,7 +132,10 @@ const I = {
  sliders:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>', camera:'<path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
  percent:'<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>', bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
- play:'<path d="M7 4l13 8-13 8z" fill="currentColor"/>', userPlus:'<circle cx="9" cy="8" r="4"/><path d="M2 21c1.2-4 4-6 7-6s5.8 2 7 6M19 8v6M16 11h6"/>',
+ play:'<path d="M7 4l13 8-13 8z" fill="currentColor"/>', chevronD:'<path d="M6 9l6 6 6-6"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>', monitor:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h0"/>', doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>', userPlus:'<circle cx="9" cy="8" r="4"/><path d="M2 21c1.2-4 4-6 7-6s5.8 2 7 6M19 8v6M16 11h6"/>',
 };
 const ico = (n, cls) => `<svg class="ico ${cls || ''}" viewBox="0 0 24 24" aria-hidden="true">${I[n] || ''}</svg>`;
 const logoB = (h) => `<img class="logo-b" src="${LOGO_BLANCO}" alt="" style="height:${h || 30}px">`;
@@ -155,7 +199,7 @@ function subscribe() {
 
 /* ---------- Estado de la interfaz (solo este navegador) ---------- */
 const U = {
-  cli:{tab:'inicio', sub:'', q:'', cat:'', carrito:lsGet('altoque-carrito', {}) || {}, login:{id:'', clave:''}, ver:false, pant:'login', rec:{paso:1, cel:'', cod:'', codigo:''}, confirmado:null, bienvenida:null, cancelar:null, avisos:lsGet('altoque-avisos', true)},
+  cli:{tab:'inicio', sub:'', q:'', cat:'', subcat:'', catAbierta:'', carrito:lsGet('altoque-carrito', {}) || {}, login:{id:'', clave:''}, ver:false, pant:'login', rec:{paso:1, cel:'', cod:'', codigo:''}, confirmado:null, bienvenida:null, cancelar:null, avisos:lsGet('altoque-avisos', true)},
   caj:{sec:'apartados', q:'', sel:null, flujo:null, metodo:'efectivo', recibido:'', bq:'', canje:false, cumple:false, mayor:false, venta:{}, nq:'', ncat:'', sq:'', contado:'', exito:null, confirmCierre:false, nuevo:false, pin:'', quien:'avigail'},
   due:{sec:'panel', iq:'', ifil:'todos', sus:{p:'', r:{}}, reset:0},
 };
@@ -263,6 +307,10 @@ function vCliente() {
   const u = U.cli;
   let body;
   if (u.sub === 'perfil') body = cPerfil(c);
+  else if (u.sub === 'preferencias') body = cPreferencias();
+  else if (u.sub === 'apariencia') body = cApariencia();
+  else if (u.sub === 'ayuda') body = cAyuda(c);
+  else if (u.sub === 'privacidad') body = cPrivacidad();
   else if (u.tab === 'inicio') body = cInicio(c);
   else if (u.tab === 'apartar') body = cApartar(c);
   else if (u.tab === 'carrito') body = cCarrito(c);
@@ -270,7 +318,7 @@ function vCliente() {
   else if (u.tab === 'cupones') body = cCupones(c);
   else body = cCompras(c);
   const tabs = [['inicio','home','Inicio'],['apartar','store','Categorías'],['carrito','cart','Carrito'],['codigo','qr','Mi código'],['compras','receipt','Compras']];
-  const activo = u.sub === 'perfil' || u.tab === 'cupones' ? 'inicio' : u.tab;
+  const activo = u.sub || u.tab === 'cupones' ? 'inicio' : u.tab;
   const n = unidadesCarrito(), bump = n !== ultimoCarrito; ultimoCarrito = n;
   lsSet('altoque-carrito', u.carrito);
   return `<div class="phone">${body}
@@ -281,6 +329,7 @@ function vCliente() {
 let ultimoCarrito = 0;
 const unidadesCarrito = () => Object.values(U.cli.carrito).reduce((s, v) => s + (v > 0 ? v : 0), 0);
 const botonCarrito = () => { const n = unidadesCarrito(); return `<button class="cart-btn" data-act="cTab" data-t="carrito" aria-label="Ver carrito (${n} productos)">${ico('cart')}${n ? `<span class="tab-badge">${n}</span>` : ''}</button>`; };
+const cBarS = (titulo, s, extra) => `<div class="c-bar"><button class="back" data-act="cSub" data-s="${s}" aria-label="Volver">${ico('arrowL')}</button><h1 class="grow">${titulo}</h1>${extra || ''}</div>`;
 const cBar = (titulo, back) => `<div class="c-bar"><button class="back" data-act="${back || 'cTab'}" data-t="inicio" aria-label="Volver">${ico('arrowL')}</button><h1>${titulo}</h1></div>`;
 function cAcceso() {
   const u = U.cli;
@@ -361,22 +410,37 @@ function tarjetaApartado(p, cancelar) {
    <span class="small muted">${p.items.length} producto${p.items.length > 1 ? 's' : ''} · recoge hasta las ${hora(p.vence)} · pagas en caja</span>
    ${cancelar ? `<button class="btn ghost xs" style="align-self:flex-start" data-act="cCancelar" data-id="${esc(p.codigo)}">Cancelar apartado</button>` : ''}</div>`;
 }
-function filtrar(q, cat) {
+function filtrar(q, cat, sub) {
   const nq = norm(q).trim();
-  return CATALOGO.filter(p => (!cat || p[2] === cat) && (!nq || norm(PROD[p[0]].nombre).includes(nq) || norm(p[1]).includes(nq) || norm(p[0]).includes(nq)));
+  return CATALOGO.filter(p => (!cat || p[2] === cat) && (!sub || subcatDe(p[0]) === sub) && (!nq || norm(PROD[p[0]].nombre).includes(nq) || norm(p[1]).includes(nq) || norm(p[0]).includes(nq)));
 }
+const notaIGV = () => `<span class="chip igv-chip">${ico('receipt')} Precios con IGV (18 %) incluido</span>`;
 function cApartar(c) {
-  const u = U.cli, lista = filtrar(u.q, u.cat), vis = lista.slice(0, 80);
-  const titulo = u.q ? `Resultados para «${esc(u.q)}»` : u.cat ? esc(u.cat) : 'Todos los productos';
-  return `<div class="c-fijo claro">${cBar('Categorías').replace('<h1>', '<h1 class="grow">').replace('</h1>', '</h1>' + botonCarrito())}
-    <div class="buscar"><span class="field">${ico('search')}<input id="cq" data-in="cli.q" value="${esc(u.q)}" placeholder="Busca entre ${miles(CATALOGO.length)} productos" autocomplete="off"></span></div></div>
-   <div class="c-body">
-   <div class="carrusel cats-sel">
-    <button class="cat-mini ${!u.cat ? 'on' : ''}" data-act="cCat" data-c=""><div class="thumb" style="background:var(--cliente-100);color:var(--cliente)">${ico('grid')}</div>Todas<span class="small muted">${miles(CATALOGO.length)}</span></button>
-    ${CATS.map(k => `<button class="cat-mini ${u.cat === k ? 'on' : ''}" data-act="cCat" data-c="${esc(k)}">${catThumb(k)}${esc(k)}<span class="small muted">${CNT[k]}</span></button>`).join('')}</div>
-   <div class="row between"><h2>${titulo}</h2><span class="small muted">${miles(lista.length)} producto${lista.length === 1 ? '' : 's'}</span></div>
+  const u = U.cli, buscando = norm(u.q).trim() !== '';
+  const verCat = !buscando && u.cat;
+  const head = `<div class="c-fijo claro">${verCat ? `<div class="c-bar"><button class="back" data-act="cCatVolver" aria-label="Volver a categorías">${ico('arrowL')}</button><h1 class="grow">${esc(u.subcat || u.cat)}</h1>${botonCarrito()}</div>`
+     : cBar('Categorías').replace('<h1>', '<h1 class="grow">').replace('</h1>', '</h1>' + botonCarrito())}
+    <div class="buscar"><span class="field">${ico('search')}<input id="cq" data-in="cli.q" value="${esc(u.q)}" placeholder="Busca entre ${miles(CATALOGO.length)} productos" autocomplete="off"></span></div></div>`;
+  if (!buscando && !u.cat) {
+    return `${head}<div class="c-body">
+    <div class="row between"><span class="small muted">${CATS.length} categorías · toca una para ver sus subcategorías</span></div>
+    <div class="cat-lista">${CATS.map(k => {
+      const ab = u.catAbierta === k, subs = ab ? subcatsDe(k) : [];
+      return `<div class="cat-item ${ab ? 'abierta' : ''}"><button class="cat-fila" data-act="cCatToggle" data-c="${esc(k)}" aria-expanded="${ab}">${catThumb(k, 'circ')}<span class="grow"><b>${esc(k)}</b><br><span class="small muted">${CNT[k]} productos</span></span><span class="chev">${ico('chevronR')}</span></button>
+      ${ab ? `<div class="subcats"><button class="sub-fila todo" data-act="cSubcat" data-c="${esc(k)}" data-s=""><span class="grow">Ver todo ${esc(k)}</span><span class="small muted">${CNT[k]}</span>${ico('chevronR')}</button>
+       ${subs.map(([sb, n]) => `<button class="sub-fila" data-act="cSubcat" data-c="${esc(k)}" data-s="${esc(sb)}"><span class="grow">${esc(sb)}</span><span class="small muted">${n}</span>${ico('chevronR')}</button>`).join('')}</div>` : ''}</div>`;
+    }).join('')}</div>
+    ${miniCarrito()}</div>`;
+  }
+  const lista = buscando ? filtrar(u.q, '', '') : filtrar('', u.cat, u.subcat), vis = lista.slice(0, buscando ? 80 : 150);
+  const subs = verCat ? subcatsDe(u.cat) : [];
+  const titulo = buscando ? `Resultados para «${esc(u.q)}»` : u.subcat ? `${esc(u.cat)} › ${esc(u.subcat)}` : `Todo ${esc(u.cat)}`;
+  return `${head}<div class="c-body">
+   ${subs.length ? `<div class="chips sub-chips"><button class="${!u.subcat ? 'on' : ''}" data-act="cSubcat" data-c="${esc(u.cat)}" data-s="">Todo</button>${subs.map(([sb]) => `<button class="${u.subcat === sb ? 'on' : ''}" data-act="cSubcat" data-c="${esc(u.cat)}" data-s="${esc(sb)}">${esc(sb)}</button>`).join('')}</div>` : ''}
+   <div class="row between wrap" style="gap:6px"><h2>${titulo}</h2><span class="small muted">${miles(lista.length)} producto${lista.length === 1 ? '' : 's'}</span></div>
+   ${notaIGV()}
    <div class="card" style="padding:4px 14px">${vis.length ? vis.map(p => filaProd(PROD[p[0]], u.carrito[p[0]] || 0, 'c')).join('') : `<div class="empty" style="margin:12px 0">No encontramos productos con «${esc(u.q)}». Prueba con otra palabra.</div>`}</div>
-   ${lista.length > vis.length ? `<p class="small muted">Mostrando ${vis.length} de ${miles(lista.length)}. Elige una categoría o escribe en el buscador para encontrar más rápido.</p>` : ''}
+   ${lista.length > vis.length ? `<p class="small muted">Mostrando ${vis.length} de ${miles(lista.length)}. Escribe una palabra más para encontrar más rápido.</p>` : ''}
    ${miniCarrito()}</div>`;
 }
 function miniCarrito() {
@@ -384,7 +448,7 @@ function miniCarrito() {
   const n = unidadesCarrito();
   return `<button class="mini-carrito" data-act="cTab" data-t="carrito"><span class="t">${ico('cart')}<span class="tab-badge">${n}</span></span>
    <span class="grow" style="text-align:left"><b>${n} producto${n > 1 ? 's' : ''} en tu carrito</b><br><span class="small" style="opacity:.9">${esc(items[items.length - 1].nombre)} agregado</span></span>
-   <b class="num" style="font-size:17px">${soles(sumItems(items))}</b>${ico('chevronR')}</button>`;
+   <span class="col" style="gap:0;align-items:flex-end"><b class="num" style="font-size:17px">${soles(sumItems(items))}</b><span class="small" style="opacity:.9">inc. IGV</span></span>${ico('chevronR')}</button>`;
 }
 function cCarrito(c) {
   const u = U.cli, items = mkItems(u.carrito), total = sumItems(items), ahorro = ahorroDe(items), n = unidadesCarrito();
@@ -403,9 +467,11 @@ function cCarrito(c) {
    <div class="card col" style="gap:8px"><h2>Resumen</h2>
     <div class="row between"><span class="muted">Productos</span><b>${n}</b></div>
     ${ahorro > 0 ? `<div class="row between"><span class="muted">Ahorro por ofertas</span><b style="color:var(--oferta-700)">− ${soles(ahorro)}</b></div>` : ''}
+    <div class="row between"><span class="muted">Op. gravada (sin IGV)</span><span class="num">${soles(opGravada(total))}</span></div>
+    <div class="row between"><span class="muted">IGV (18 %)</span><span class="num">${soles(igvDe(total))}</span></div>
+    <div class="row between" style="border-top:1px solid var(--borde);padding-top:8px"><span><b style="font-size:17px">Total a pagar en caja</b><br><span class="small muted">IGV incluido</span></span><b class="num" style="font-family:var(--f-titulo);font-size:22px">${soles(total)}</b></div>
     <div class="row between"><span class="muted">Puntos al pagar</span><b style="color:var(--cliente)">+${miles(puntos)}</b></div>
-    <div class="row between" style="border-top:1px solid var(--borde);padding-top:8px"><b style="font-size:17px">Total a pagar en caja</b><b class="num" style="font-family:var(--f-titulo);font-size:22px">${soles(total)}</b></div>
-    <span class="small muted">Pagas al recoger: efectivo, POS o QR de Yape/Plin del mostrador. Al Toque no cobra.</span></div>
+    <span class="small muted">Los precios ya traen el IGV; aquí ves cuánto es. Pagas al recoger: efectivo, POS o QR de Yape/Plin del mostrador. Al Toque no cobra.</span></div>
    <div class="resumen"><div class="aviso" style="padding:8px 12px">${ico('clock')}<span>Lo separamos en el mostrador por ${HORAS_APARTADO} horas.</span></div>
     <button class="btn full" data-act="cApartarYa">Apartar por ${HORAS_APARTADO} horas · ${soles(total)}</button></div></div>`;
 }
@@ -417,7 +483,7 @@ function filaProd(p, cant, pre) {
   else if (st <= 0) ctrl = `<span class="chip of">Agotado</span>`;
   else if (cant > 0) ctrl = `<div class="qty"><button data-act="${pre}Menos" data-c="${p.codigo}" aria-label="Quitar uno">${ico('minus')}</button><span class="num">${cant}</span><button class="plus" data-act="${pre}Mas" data-c="${p.codigo}" aria-label="Agregar uno">${ico('plus')}</button></div>`;
   else ctrl = `<button class="btn sec sm" data-act="${pre}Mas" data-c="${p.codigo}">Agregar</button>`;
-  return `<div class="prod">${thumb(p.codigo)}<div class="grow"><b>${esc(p.nombre)}</b><div>${precio} <span class="small ${st <= BAJO ? '' : 'muted'}" style="${st <= BAJO ? 'color:var(--oferta-700)' : ''}">· ${st > 0 ? 'quedan ' + miles(st) : 'sin stock'}</span></div>
+  return `<div class="prod">${thumb(p.codigo)}<div class="grow"><b>${esc(p.nombre)}</b><div>${precio}${p.precio != null ? ' <span class="igv-tag">inc. IGV</span>' : ''} <span class="small ${st <= BAJO ? '' : 'muted'}" style="${st <= BAJO ? 'color:var(--oferta-700)' : ''}">· ${st > 0 ? 'quedan ' + miles(st) : 'sin stock'}</span></div>
    ${o ? `<span class="chip of" style="margin-top:4px">${esc(o.tipo === '2x1' ? '2 × 1 esta semana' : o.txt + ' esta semana')}</span>` : ''}${p.mas18 ? ` <span class="chip of" style="margin-top:4px">+18</span>` : ''}</div>${ctrl}</div>`;
 }
 function cCategorias() {
@@ -432,7 +498,7 @@ function cConfirmado() {
    <h2 style="text-align:center">¡Listo! Tu pedido está apartado</h2><p class="muted" style="text-align:center">Lo separamos en el mostrador de la tienda.</p>
    <div class="recojo"><span class="small" style="color:var(--cliente);font-weight:600">Código de recojo</span><div class="codigo">${esc(p.codigo)}</div><span class="small muted">Díselo al cajero cuando llegues</span></div>
    <div class="col small" style="gap:10px"><div class="row" style="align-items:flex-start">${ico('clock')}<span>Recógelo antes de las ${hora(p.vence)}. Si no llegas, se cancela solo y el stock vuelve al estante.</span></div>
-   <div class="row" style="align-items:flex-start">${ico('receipt')}<span>${p.items.length} productos · ${soles(p.total)}. Pagas en caja: efectivo, POS o el QR de Yape/Plin del mostrador.</span></div></div>
+   <div class="row" style="align-items:flex-start">${ico('receipt')}<span>${p.items.length} productos · ${soles(p.total)} (IGV incluido: ${soles(igvDe(p.total))}). Pagas en caja: efectivo, POS o el QR de Yape/Plin del mostrador.</span></div></div>
    <button class="btn full" data-act="cVerCodigo">Ver mi código para la caja</button><button class="link" style="align-self:center;font-size:15px;padding:8px" data-act="cCerrarConf">Seguir comprando</button></div></div>`;
 }
 function cBienvenida() {
@@ -486,6 +552,7 @@ function cCompras(c) {
    <span class="small" style="opacity:.9">${falta ? `Te faltan ${miles(falta)} puntos para tu descuento de S/ ${DESC_CANJE}` : `Ya puedes canjear tu descuento de S/ ${DESC_CANJE} en caja`}</span></div>
    <h2>Resumen de compras</h2>${vs.length ? vs.map(v => `<div class="card col" style="gap:6px"><div class="row between"><span><b>${hoy(v.ts) ? 'Hoy' : new Date(v.ts).toLocaleDateString('es-PE', {day:'numeric', month:'short'})} · ${hora(v.ts)}</b><br><span class="small muted">${v.pedido ? 'Apartado ' + esc(v.pedido) : 'Compra en mostrador'} · Caja 1</span></span><b class="num" style="font-family:var(--f-titulo);font-size:18px">${soles(v.total)}</b></div>
     ${v.items.map(i => `<div class="row between small"><span>${esc(cantTxt(i.cant, i.unidad))} × ${esc(i.nombre)}</span><span class="num muted">${soles(subDe(i))}</span></div>`).join('')}
+    <div class="row between small muted"><span>IGV incluido (18 %)</span><span class="num">${soles(igvDe(v.total))}</span></div>
     <div class="row wrap" style="gap:6px">${v.puntos ? `<span class="chip caj">+${v.puntos} puntos</span>` : ''}${v.canje ? `<span class="chip of">−${miles(PUNTOS_CANJE)} puntos canjeados</span>` : ''}${v.cumple ? `<span class="chip of">Cupón de cumpleaños</span>` : ''}<span class="chip">Pagado en ${esc(metodoTxt(v.metodo))}</span></div></div>`).join('') : `<div class="empty">Todavía no tienes compras registradas. Cuando pagues en caja con tu código, aparecerán aquí.</div>`}
    ${rec.length ? `<div class="col" style="gap:8px"><h2 class="row" style="gap:6px">${ico('sparkles')} Recomendaciones para ti</h2><span class="small muted">Según lo que sueles llevar, no por una encuesta.</span>
     <div class="card" style="padding:4px 14px">${rec.map(k => filaProd(PROD[k], U.cli.carrito[k] || 0, 'c')).join('')}</div></div>` : ''}
@@ -500,13 +567,64 @@ function cPerfil(c) {
     <button class="menu-li" data-act="cTab" data-t="codigo"><span class="t">${ico('qr')}</span><span class="grow"><b>Mi código</b><br><span class="small muted">${esc(c.codigo)} · para identificarte en caja</span></span>${ico('chevronR')}</button>
     <button class="menu-li" data-act="cTab" data-t="compras"><span class="t">${ico('receipt')}</span><span class="grow"><b>Mis compras y puntos</b><br><span class="small muted">Tu historial y recomendaciones</span></span>${ico('chevronR')}</button>
     <button class="menu-li" data-act="cTab" data-t="cupones"><span class="t" style="background:var(--oferta-100);color:var(--oferta-700)">${ico('ticket')}</span><span class="grow"><b>Mis cupones</b><br><span class="small muted">${cup.filter(x => x.listo).length} listos para usar</span></span>${ico('chevronR')}</button>
-    <button class="menu-li" data-act="cSub" data-s="categorias"><span class="t">${ico('grid')}</span><span class="grow"><b>Categorías</b><br><span class="small muted">${CATALOGO.length} productos en ${CATS.length} categorías</span></span>${ico('chevronR')}</button></div>
+    <button class="menu-li" data-act="cSub" data-s="categorias"><span class="t">${ico('grid')}</span><span class="grow"><b>Categorías</b><br><span class="small muted">${CATALOGO.length} productos en ${CATS.length} categorías</span></span>${ico('chevronR')}</button>
+    <button class="menu-li" data-act="cSub" data-s="preferencias"><span class="t">${ico('sliders')}</span><span class="grow"><b>Preferencias y legal</b><br><span class="small muted">Apariencia, ayuda y privacidad</span></span>${ico('chevronR')}</button></div>
    <div class="card col" style="gap:10px"><h2>Mis datos</h2>
     <div class="row between"><span class="muted">Celular o correo</span><b>${esc(c.celular || c.correo || '—')}</b></div>
     <div class="row between"><span class="muted">DNI</span><b>••••${esc(c.dniFinal || '')}</b></div>
     <div class="row between"><span class="muted">Cumpleaños</span><b>${esc(cumpleTxt(c.cumple))}</b></div>
     <div class="row between"><span class="muted">Avisarme de ofertas y apartados</span><button class="switch ${U.cli.avisos ? 'on' : ''}" data-act="cAvisos" role="switch" aria-checked="${U.cli.avisos}" aria-label="Avisarme de ofertas y apartados"></button></div></div>
    <button class="btn ghost full" data-act="cSalir" style="color:var(--oferta-700)">${ico('logout')} Cerrar sesión</button></div>`;
+}
+function cPreferencias() {
+  const m = MODOS.find(x => x[0] === modoVista) || MODOS[0];
+  return `${cBarS('Preferencias y legal', 'perfil')}<div class="c-body">
+   <div class="card" style="padding:0 6px">
+    <button class="menu-li" data-act="cSub" data-s="apariencia"><span class="t">${ico(modoVista === 'oscuro' ? 'moon' : 'sun')}</span><span class="grow"><b>Apariencia</b><br><span class="small muted">Modo ${esc(m[2].toLowerCase())}</span></span>${ico('chevronR')}</button>
+    <button class="menu-li" data-act="cSub" data-s="ayuda"><span class="t">${ico('help')}</span><span class="grow"><b>Ayuda y soporte</b><br><span class="small muted">Preguntas frecuentes y cómo pedir ayuda</span></span>${ico('chevronR')}</button>
+    <button class="menu-li" data-act="cSub" data-s="privacidad"><span class="t">${ico('shield')}</span><span class="grow"><b>Políticas de privacidad</b><br><span class="small muted">Qué datos guardamos y para qué</span></span>${ico('chevronR')}</button></div>
+   <p class="small muted" style="text-align:center">Al Toque · Minimarket Sarahi «Señor de Huanca» · Arequipa</p></div>`;
+}
+function cApariencia() {
+  return `${cBarS('Apariencia', 'preferencias')}<div class="c-body">
+   <p class="muted">Elige cómo quieres ver la app. Se guarda en este dispositivo.</p>
+   <div class="col modos" role="radiogroup" aria-label="Apariencia" style="gap:10px">${MODOS.map(([id, ic, t, d]) => `<button class="modo-op ${modoVista === id ? 'on' : ''}" data-act="cModo" data-m="${id}" role="radio" aria-checked="${modoVista === id}">
+     <span class="muestra ${id}"><i></i><i></i><i></i></span><span class="grow"><b class="row" style="gap:6px">${ico(ic)} ${t}</b><span class="small muted">${d}</span></span><span class="radio"></span></button>`).join('')}</div>
+   <div class="aviso info">${ico('info')}<span>Los colores de la tienda (morado, verde y azul) se mantienen; solo cambia el fondo y el texto.</span></div></div>`;
+}
+const PREGUNTAS = [
+  ['¿Cómo aparto mis productos?', `Entra a <b>Categorías</b>, elige una categoría y luego una subcategoría. Toca <b>Agregar</b> en lo que quieras llevar y revisa todo en <b>Carrito</b>. Al final toca <b>Apartar por ${HORAS_APARTADO} horas</b> y te damos un código de recojo que empieza con R.`],
+  ['¿Cuánto tiempo me guardan el pedido?', `${HORAS_APARTADO} horas. Si no llegas a tiempo, el apartado se cancela solo y los productos vuelven al estante. También puedes cancelarlo tú desde <b>Mi código</b>.`],
+  ['¿Cómo pago?', `Siempre en la caja de la tienda: en efectivo, con tarjeta en el POS o con el QR de Yape/Plin del mostrador. <b>Al Toque nunca cobra</b> ni te pide datos de tu tarjeta.`],
+  ['¿Los precios incluyen IGV?', `Sí. Todos los precios ya tienen el IGV (18 %) incluido. En el carrito te mostramos cuánto es la operación gravada y cuánto es el IGV, pero el total que pagas no cambia.`],
+  ['¿Para qué sirve mi código?', `Tu código personal (empieza con AT) solo te identifica en caja para sumar puntos. No es un medio de pago. El código de recojo (empieza con R) es el de cada apartado.`],
+  ['¿Cómo gano y uso mis puntos?', `Ganas 1 punto por cada sol entero que pagas. Con ${miles(PUNTOS_CANJE)} puntos tienes S/ ${DESC_CANJE} de descuento, y en tu cumpleaños recibes un cupón de S/ ${CUPON_CUMPLE}. Dile al cajero que quieres usarlos al pagar.`],
+  ['Olvidé mi contraseña', `En la pantalla de ingreso toca <b>¿Olvidaste tu contraseña?</b> y sigue los 3 pasos con tu celular o correo.`],
+];
+function cAyuda(c) {
+  return `${cBarS('Ayuda y soporte', 'preferencias')}<div class="c-body">
+   <h2>Preguntas frecuentes</h2>
+   <div class="card faq" style="padding:0 14px">${PREGUNTAS.map(([q, a]) => `<details><summary><span class="grow">${q}</span>${ico('chevronD')}</summary><p>${a}</p></details>`).join('')}</div>
+   <h2>¿Necesitas más ayuda?</h2>
+   <div class="card col" style="gap:10px">
+    <div class="row" style="align-items:flex-start">${ico('store')}<span><b>Acércate al mostrador</b><br><span class="small muted">En el Minimarket Sarahi «Señor de Huanca» te ayudan con tu cuenta, tus puntos o un apartado.</span></span></div>
+    <div class="row" style="align-items:flex-start">${ico('qr')}<span><b>Ten a la mano tu código</b><br><span class="small muted">Dile al cajero tu código ${esc(c.codigo)} para que encuentre tu cuenta rápido.</span></span></div>
+    <button class="btn sec full" data-act="cTab" data-t="codigo">${ico('qr')} Ver mi código</button></div></div>`;
+}
+const POLITICA = [
+  ['Quién cuida tus datos', 'El Minimarket Sarahi «Señor de Huanca» (Arequipa) es responsable de los datos que guardas en Al Toque. Los tratamos según la Ley N.° 29733, Ley de Protección de Datos Personales del Perú, y su reglamento.'],
+  ['Qué datos guardamos', 'Tus nombres y apellidos, tu celular o correo, los 4 últimos dígitos de tu DNI (nunca el número completo), tu fecha de nacimiento, y lo que compras o apartas con tu código: productos, montos, puntos y cupones.'],
+  ['Para qué los usamos', 'Para reconocerte en caja y sumar tus puntos, separar tus apartados por 2 horas, darte el cupón de cumpleaños, mostrarte recomendaciones según lo que sueles llevar y, solo si lo activas, avisarte de ofertas.'],
+  ['Lo que nunca guardamos', 'Datos de tarjetas, cuentas bancarias ni claves de Yape o Plin. Al Toque no cobra: solo registra cómo pagaste en la caja.'],
+  ['Cámara de la tienda', 'La cámara solo cuenta cuántas personas hay en la cola para atender mejor. No reconoce rostros ni se une a tu cuenta.'],
+  ['Con quién los compartimos', 'Con nadie para publicidad. Se guardan en un servicio de nube (Google Firebase) que solo usa la tienda para que la app funcione.'],
+  ['Tus derechos', 'Puedes pedir ver, corregir o borrar tus datos, u oponerte a que los usemos (derechos ARCO). Pídelo en el mostrador de la tienda con tu código. Si borras tu cuenta, pierdes tus puntos.'],
+];
+function cPrivacidad() {
+  return `${cBarS('Políticas de privacidad', 'preferencias')}<div class="c-body">
+   <div class="aviso info">${ico('shield')}<span>Resumen en palabras simples de cómo Al Toque usa tus datos. Última actualización: diciembre de 2026.</span></div>
+   ${POLITICA.map(([t, d], i) => `<div class="card col" style="gap:6px"><b class="row" style="gap:8px"><span class="paso-n">${i + 1}</span>${t}</b><span class="small" style="color:var(--texto2);font-size:13px;line-height:19px">${d}</span></div>`).join('')}
+   <p class="small muted">Texto modelo del prototipo académico. Antes de usarlo con clientes reales, la tienda debe revisarlo con un asesor.</p></div>`;
 }
 const metodoTxt = m => ({efectivo:'efectivo', pos:'tarjeta (POS)', yape:'Yape / Plin'})[m] || m;
 const metodoCorto = m => ({efectivo:'Efectivo', pos:'Tarjeta (POS)', yape:'Yape / Plin'})[m] || m;
@@ -899,9 +1017,9 @@ const A = {
     T = null; guardarT(); panelPrueba = false;
     try { await put('pruebas', id, doc); toast('Intento guardado: ' + doc.tarea + ' en ' + Math.floor(doc.seg / 60) + ':' + String(doc.seg % 60).padStart(2, '0')); } catch (e) { toast('No se pudo guardar el intento. Revisa la conexión.', 'error'); }
   },
-  cTab: el => { U.cli.tab = el.dataset.t || 'inicio'; U.cli.sub = ''; paso('Cliente: ' + U.cli.tab); window.scrollTo(0, 0); },
-  cSub: el => { if (el.dataset.s === 'categorias') { Object.assign(U.cli, {tab:'apartar', sub:'', cat:''}); window.scrollTo(0, 0); return; } U.cli.sub = el.dataset.s || ''; paso('Cliente: ' + (U.cli.sub || 'inicio')); window.scrollTo(0, 0); },
-  cCat: el => { U.cli.cat = el.dataset.c; U.cli.q = ''; U.cli.tab = 'apartar'; U.cli.sub = ''; paso('Categoría: ' + (el.dataset.c || 'Todas')); window.scrollTo(0, 0); },
+  cTab: el => { U.cli.tab = el.dataset.t || 'inicio'; U.cli.sub = ''; if (U.cli.tab === 'apartar') Object.assign(U.cli, {cat:'', subcat:''}); paso('Cliente: ' + U.cli.tab); window.scrollTo(0, 0); },
+  cSub: el => { if (el.dataset.s === 'categorias') { Object.assign(U.cli, {tab:'apartar', sub:'', cat:'', subcat:''}); window.scrollTo(0, 0); return; } U.cli.sub = el.dataset.s || ''; paso('Cliente: ' + (U.cli.sub || 'inicio')); window.scrollTo(0, 0); },
+  cCat: el => { U.cli.cat = el.dataset.c; U.cli.subcat = ''; if (el.dataset.c) U.cli.catAbierta = el.dataset.c; U.cli.q = ''; U.cli.tab = 'apartar'; U.cli.sub = ''; paso('Categoría: ' + (el.dataset.c || 'Todas')); window.scrollTo(0, 0); },
   cOferta: el => { U.cli.cat = ''; U.cli.q = PROD[el.dataset.c].nombre; U.cli.tab = 'apartar'; U.cli.sub = ''; paso('Oferta ' + el.dataset.c); },
   cPant: el => { U.cli.pant = el.dataset.p || 'login'; if (U.cli.pant === 'recuperar') U.cli.rec = {paso:1, cel:'', codigo:''}; },
   cVer: () => { U.cli.ver = !U.cli.ver; },
@@ -909,6 +1027,10 @@ const A = {
   cBienvenidaOk: () => { U.cli.bienvenida = null; },
   cMas: el => agregar(U.cli.carrito, el.dataset.c),
   cMenos: el => { const k = el.dataset.c; U.cli.carrito[k] = Math.max(0, (U.cli.carrito[k] || 0) - 1); if (!U.cli.carrito[k]) delete U.cli.carrito[k]; },
+  cCatToggle: el => { const k = el.dataset.c; U.cli.catAbierta = U.cli.catAbierta === k ? '' : k; },
+  cSubcat: el => { Object.assign(U.cli, {cat:el.dataset.c, subcat:el.dataset.s || '', q:'', catAbierta:el.dataset.c}); paso('Subcategoría: ' + (el.dataset.s || 'todo ' + el.dataset.c)); window.scrollTo(0, 0); },
+  cCatVolver: () => { Object.assign(U.cli, {cat:'', subcat:''}); window.scrollTo(0, 0); },
+  cModo: el => { modoVista = el.dataset.m; lsSet('altoque-modo', modoVista); aplicarModo(); toast('Apariencia: modo ' + (MODOS.find(x => x[0] === modoVista) || MODOS[0])[2].toLowerCase() + '.'); },
   cVaciar: () => { U.cli.carrito = {}; toast('Vaciaste tu carrito.'); },
   kMas: el => agregar(U.caj.venta, el.dataset.c),
   kMenos: el => { const k = el.dataset.c; U.caj.venta[k] = Math.max(0, (U.caj.venta[k] || 0) - 1); },
